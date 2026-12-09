@@ -1,149 +1,67 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const crypto = require('crypto');
 const WebSocket = require('ws');
 
-const PORT = Number(process.env.PORT) || 10000;
-const ROOT = __dirname;
+const PORT = process.env.PORT || 10000;
 const rooms = new Map();
-const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-
-const MIME_TYPES = {
-  '.html': 'text/html; charset=utf-8',
-  '.js': 'text/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.svg': 'image/svg+xml',
-  '.ico': 'image/x-icon',
-  '.wasm': 'application/wasm',
-  '.glb': 'model/gltf-binary',
-};
-
-function send(res, status, body, contentType = 'text/plain; charset=utf-8') {
-  res.writeHead(status, { 'Content-Type': contentType, 'Cache-Control': 'no-cache' });
-  res.end(body);
-}
-
-function safePath(urlPath) {
-  const decoded = decodeURIComponent(urlPath.split('?')[0]);
-  const requested = decoded === '/' ? '/index.html' : decoded;
-  const filePath = path.resolve(ROOT, `.${requested}`);
-  return filePath.startsWith(ROOT + path.sep) ? filePath : null;
-}
-
 const server = http.createServer((req, res) => {
-  if (req.url === '/healthz') return send(res, 200, JSON.stringify({ status: 'ok', rooms: rooms.size }), 'application/json; charset=utf-8');
-  let filePath;
-  try { filePath = safePath(req.url || '/'); } catch { return send(res, 400, 'Bad request'); }
-  if (!filePath) return send(res, 403, 'Forbidden');
-  fs.stat(filePath, (statError, stats) => {
-    if (!statError && stats.isFile()) return serveFile(filePath, res);
-    return serveFile(path.join(ROOT, 'index.html'), res);
-  });
+  const pathname = new URL(req.url, `http://${req.headers.host || 'localhost'}`).pathname;
+  if (pathname === '/health' || pathname === '/healthz') {
+    res.writeHead(200, {'content-type':'application/json'}); return res.end('{"ok":true}');
+  }
+  const file = path.join(__dirname, 'index.html');
+  res.writeHead(200, {'content-type':'text/html; charset=utf-8', 'cache-control':'no-cache'});
+  fs.createReadStream(file).pipe(res);
 });
-
-function serveFile(filePath, res) {
-  fs.readFile(filePath, (error, data) => {
-    if (error) return send(res, 404, 'Not found');
-    const extension = path.extname(filePath).toLowerCase();
-    res.writeHead(200, { 'Content-Type': MIME_TYPES[extension] || 'application/octet-stream', 'Cache-Control': extension === '.html' ? 'no-cache' : 'public, max-age=3600' });
-    res.end(data);
-  });
-}
-
-function makeCode() {
-  let code;
-  do {
-    code = 'CV-' + Array.from({ length: 4 }, () => alphabet[crypto.randomInt(alphabet.length)]).join('');
-  } while (rooms.has(code));
-  return code;
-}
-
-function message(ws, type, payload = {}) {
-  if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type, ...payload }));
-}
-
-function roomInfo(room) {
-  return { code: room.code, players: room.clients.map((client, slot) => ({ id: client.id, slot, character: client.character || 'escalador' })) };
-}
-
-function broadcast(room, type, payload = {}) {
-  room.clients.forEach(client => message(client, type, payload));
-}
-
-function leaveRoom(ws) {
-  const room = ws.room;
-  if (!room) return;
-  room.clients = room.clients.filter(client => client !== ws);
-  ws.room = null;
-  if (room.clients.length) broadcast(room, 'room_update', roomInfo(room));
-  if (!room.clients.length) rooms.delete(room.code);
-}
-
-const wss = new WebSocket.Server({ server });
+const wss = new WebSocket.Server({server});
+const send = (ws, data) => { if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(data)); };
+const update = room => {
+  const players = room.clients.map((c, slot) => ({slot, connected: c.readyState === WebSocket.OPEN}));
+  for (const c of room.clients) send(c, {type:'room_update', players});
+};
+function makeCode() { return 'CV-' + Math.random().toString(36).slice(2,6).toUpperCase(); }
 wss.on('connection', ws => {
-  ws.id = crypto.randomUUID();
-  ws.room = null;
-  ws.isAlive = true;
-  ws.on('pong', () => { ws.isAlive = true; });
-
+  ws.room = null; ws.slot = -1;
   ws.on('message', raw => {
-    let data;
-    try { data = JSON.parse(raw.toString()); } catch { return message(ws, 'error', { code: 'invalid_message', message: 'Mensaje no válido.' }); }
-    const type = String(data.type || '');
-
-    if (type === 'create') {
-      leaveRoom(ws);
-      const requested = typeof data.code === 'string' ? data.code.toUpperCase().trim() : '';
-      const code = /^CV-[A-Z2-9]{4}$/.test(requested) && !rooms.has(requested) ? requested : makeCode();
-      const room = { code, clients: [ws], createdAt: Date.now() };
-      ws.room = room;
-      ws.character = data.character || 'escalador';
-      rooms.set(code, room);
-      message(ws, 'room_created', { ...roomInfo(room), slot: 0, role: 'host' });
+    let msg; try { msg = JSON.parse(raw.toString()); } catch { return; }
+    if (!msg || typeof msg.type !== 'string') return;
+    if (msg.type === 'create') {
+      let code = String(msg.code || makeCode()).toUpperCase();
+      while (rooms.has(code)) code = makeCode();
+      const room = {code, clients:[ws], started:false}; rooms.set(code, room);
+      ws.room = room; ws.slot = 0;
+      send(ws, {type:'room_created', code, role:'host', slot:0, players:[{slot:0,connected:true}]});
       return;
     }
-
-    if (type === 'join') {
-      leaveRoom(ws);
-      const code = typeof data.code === 'string' ? data.code.toUpperCase().trim() : '';
-      const room = rooms.get(code);
-      if (!room) return message(ws, 'error', { code: 'room_not_found', message: `No existe la sala ${code || 'indicada'}.` });
-      if (room.clients.length >= 2) return message(ws, 'error', { code: 'room_full', message: 'La sala ya tiene dos jugadores.' });
-      ws.room = room;
-      ws.character = data.character || 'escalador';
-      room.clients.push(ws);
-      message(ws, 'room_joined', { ...roomInfo(room), slot: 1, role: 'guest' });
-      broadcast(room, 'room_update', roomInfo(room));
+    if (msg.type === 'join') {
+      const room = rooms.get(String(msg.code || '').toUpperCase());
+      if (!room) return send(ws, {type:'error', message:'No existe esa sala. Comprueba el código.'});
+      if (room.clients.length >= 2) return send(ws, {type:'error', message:'La sala ya está completa.'});
+      room.clients.push(ws); ws.room = room; ws.slot = 1;
+      send(ws, {type:'room_joined', code:room.code, role:'guest', slot:1, players:room.clients.map((_,slot)=>({slot,connected:true}))});
+      update(room); return;
+    }
+    const room = ws.room;
+    if (!room || !room.clients.includes(ws)) return;
+    if (msg.type === 'start') {
+      if (room.clients.length === 2) { room.started = true; for (const c of room.clients) send(c, {type:'start'}); }
       return;
     }
-
-    if (!ws.room) return message(ws, 'error', { code: 'not_in_room', message: 'Primero crea o únete a una sala.' });
-    if (type === 'character') {
-      ws.character = data.character || 'escalador';
-      return broadcast(ws.room, 'room_update', roomInfo(ws.room));
+    if (msg.type === 'release_all') {
+      const peer = room.clients[1 - ws.slot]; send(peer, {type:'release_all'}); return;
     }
-    if (type === 'start') return broadcast(ws.room, 'start', { players: roomInfo(ws.room).players });
-    if (type === 'input' || type === 'state' || type === 'reset') {
-      return ws.room.clients.filter(client => client !== ws).forEach(client => message(client, type, { ...data, from: ws.id }));
+    if (msg.type === 'input' && typeof msg.code === 'string') {
+      const peer = room.clients[1 - ws.slot]; send(peer, {type:'input', code:msg.code, down:!!msg.down}); return;
+    }
+    if (msg.type === 'state' && ws.slot === 0 && Array.isArray(msg.players)) {
+      const guest = room.clients[1]; send(guest, msg); return;
     }
   });
-
-  ws.on('close', () => leaveRoom(ws));
-  ws.on('error', () => leaveRoom(ws));
+  ws.on('close', () => {
+    const room = ws.room; if (!room) return;
+    room.clients = room.clients.filter(c => c !== ws);
+    if (!room.clients.length) rooms.delete(room.code); else update(room);
+  });
 });
-
-const heartbeat = setInterval(() => {
-  wss.clients.forEach(ws => {
-    if (!ws.isAlive) return ws.terminate();
-    ws.isAlive = false;
-    ws.ping();
-  });
-}, 30000);
-
-server.on('close', () => clearInterval(heartbeat));
-server.listen(PORT, '0.0.0.0', () => console.log(`Cadena Vertical escuchando en el puerto ${PORT}`));
+server.listen(PORT, '0.0.0.0', () => console.log(`Cadena Vertical online escuchando en ${PORT}`));

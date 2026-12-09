@@ -1,15 +1,7 @@
 {
-  "name": "cadena-vertical",
-  "version": "1.1.0",
+  "name": "cadena-vertical-online",
+  "version": "1.0.0",
   "private": true,
-  "description": "Juego web Cadena Vertical con salas online para Render",
-  "scripts": {
-    "start": "node server.js"
-  },
-  "dependencies": {
-    "ws": "^8.18.0"
-  },
-  "engines": {
-    "node": ">=20"
-  }
+  "scripts": {"start": "node server.js"},
+  "dependencies": {"ws": "^8.18.0"}
 }

@@ -2615,7 +2615,7 @@
                             st.msg = data.message || "No se pudo conectar con el servidor."; st.connected = !1; render();
                         } else if (data.type === "start") {
                             hide(); cb.onPlay && cb.onPlay({mode: "online", players: st.pick.slice(), room: st.code, socket: st.socket, role: st.role});
-                        } else if ((data.type === "input" || data.type === "state") && window.__CV_NET_RECEIVE) {
+                        } else if ((data.type === "input" || data.type === "state" || data.type === "release_all") && window.__CV_NET_RECEIVE) {
                             window.__CV_NET_RECEIVE(data);
                         }
                     };
@@ -4219,6 +4219,8 @@
                         if (data.type === "input") {
                             this.remoteKeys[data.code] = !!data.down;
                             data.down && this.isJumpTriggeredForPlayer(remote, data.code) && (this.players[remote].buf = .25);
+                        } else if (data.type === "release_all") {
+                            for (const code in this.remoteKeys) this.remoteKeys[code] = false;
                         } else if (data.type === "state" && this.network.role === "guest" && Array.isArray(data.players)) {
                             data.players.forEach((p, i) => {
                                 const q = this.players[i];
@@ -4270,8 +4272,9 @@
                     }
                     ;
                     this.onBlur = () => {
-                        for (let e in this.keys)
-                            this.keys[e] = !1
+                        for (let e in this.keys) this.keys[e] = !1;
+                        for (let e in this.remoteKeys) this.remoteKeys[e] = !1;
+                        if (this.network?.socket?.readyState === 1) this.network.socket.send(JSON.stringify({type: "release_all"}));
                     }
                     ;
                     this.onMouseMove = e => {
