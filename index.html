@@ -2682,6 +2682,7 @@
                         const val = ((document.getElementById("cv-join-in") || {}).value || "").trim().toUpperCase();
                         if (!val) { st.msg = "Escribe el código de la sala."; render(); return }
                         st.code = val;
+                        st.role = "guest";
                         st.msg = "Conectando con la sala…";
                         render();
                         st.socket && st.socket.readyState === WebSocket.OPEN ? st.socket.send(JSON.stringify({type: "join", code: st.code, character: st.pick[0]})) : connectRoom();
