@@ -2667,10 +2667,20 @@
                         render();
                         st.mode === "online" && connectRoom();
                     }
-                    else if (t.dataset.tab)
-                        st.tab = t.dataset.tab,
-                        st.msg = "",
+                    else if (t.dataset.tab) {
+                        const nextTab = t.dataset.tab;
+                        if (st.socket && st.socket.readyState < WebSocket.CLOSING) {
+                            st.socket.close();
+                            st.socket = null;
+                            st.connected = false;
+                            st.joined = false;
+                            st.players = [];
+                        }
+                        st.tab = nextTab;
+                        st.msg = "";
                         render();
+                        if (nextTab === "create") connectRoom();
+                    }
                     else if (t.dataset.char)
                         st.pick[Number(t.dataset.slot)] = t.dataset.char,
                         render();
@@ -4320,7 +4330,7 @@
                         if (this.lastTime = e,
                         this.fly && (this.flyT += t),
                         window.__CV_LOBBY && (this.yaw += t * .12),
-                        !this.paused && !this.fly) {
+                        !this.paused && !this.fly && this.network?.role !== "guest") {
                             this.acc += t,
                             this.pollGamepads();
                             let l = 1 / 120;
