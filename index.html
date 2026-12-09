@@ -4234,8 +4234,19 @@
                         } else if (data.type === "state" && this.network.role === "guest" && Array.isArray(data.players)) {
                             data.players.forEach((p, i) => {
                                 const q = this.players[i];
-                                q && (q.p.set(p.x, p.y, p.z), q.v.set(p.vx, p.vy, p.vz), q.yaw = p.yaw);
+                                if (!q) return;
+                                q.p.set(p.x, p.y, p.z);
+                                q.v.set(p.vx, p.vy, p.vz);
+                                q.yaw = p.yaw;
+                                q.ground = !!p.ground;
+                                q.gv.set(p.gvx || 0, p.gvy || 0, p.gvz || 0);
                             });
+                            if (this.chain && Array.isArray(data.chain?.points)) {
+                                data.chain.points.forEach((point, i) => this.chain.P[i]?.set(point[0], point[1], point[2]));
+                                this.chain.tensionRatio = data.chain.tensionRatio || 0;
+                                this.chain.tension = data.chain.tension || 0;
+                                this.chain.currentDistance = data.chain.currentDistance || 0;
+                            }
                             data.view && (this.yaw = data.view.yaw, this.pitch = data.view.pitch, this.camDist = data.view.camDist);
                             this.won = !!data.won;
                         }
@@ -4397,7 +4408,7 @@
                             biome: r,
                             activeSoloPlayer: this.activeSolo
                         })),
-                        this.network && this.network.role === "host" && this.network.socket?.readyState === 1 && e - this.netClock > 80 && (this.netClock = e, this.network.socket.send(JSON.stringify({type: "state", players: this.players.map(p => ({x: p.p.x, y: p.p.y, z: p.p.z, vx: p.v.x, vy: p.v.y, vz: p.v.z, yaw: p.yaw})), view: {yaw: this.yaw, pitch: this.pitch, camDist: this.camDist}, won: this.won}))),
+                        this.network && this.network.role === "host" && this.network.socket?.readyState === 1 && e - this.netClock > 80 && (this.netClock = e, this.network.socket.send(JSON.stringify({type: "state", players: this.players.map(p => ({x: p.p.x, y: p.p.y, z: p.p.z, vx: p.v.x, vy: p.v.y, vz: p.v.z, yaw: p.yaw, ground: p.ground, gvx: p.gv.x, gvy: p.gv.y, gvz: p.gv.z})), chain: {points: this.chain.P.map(p => [p.x, p.y, p.z]), tensionRatio: this.chain.tensionRatio, tension: this.chain.tension, currentDistance: this.chain.currentDistance}, view: {yaw: this.yaw, pitch: this.pitch, camDist: this.camDist}, won: this.won}))),
                         this.isSoftwareGl ? this.afterDraw( () => this.loop(performance.now())) : this.frameId = requestAnimationFrame(this.loop)
                     }
                     ;
