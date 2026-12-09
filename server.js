@@ -68,7 +68,7 @@ function message(ws, type, payload = {}) {
 }
 
 function roomInfo(room) {
-  return { code: room.code, players: room.clients.map(client => ({ id: client.id, character: client.character || 'escalador' })) };
+  return { code: room.code, players: room.clients.map((client, slot) => ({ id: client.id, slot, character: client.character || 'escalador' })) };
 }
 
 function broadcast(room, type, payload = {}) {
@@ -104,7 +104,7 @@ wss.on('connection', ws => {
       ws.room = room;
       ws.character = data.character || 'escalador';
       rooms.set(code, room);
-      message(ws, 'room_created', roomInfo(room));
+      message(ws, 'room_created', { ...roomInfo(room), slot: 0, role: 'host' });
       return;
     }
 
@@ -117,6 +117,7 @@ wss.on('connection', ws => {
       ws.room = room;
       ws.character = data.character || 'escalador';
       room.clients.push(ws);
+      message(ws, 'room_joined', { ...roomInfo(room), slot: 1, role: 'guest' });
       broadcast(room, 'room_update', roomInfo(room));
       return;
     }

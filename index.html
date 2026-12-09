@@ -2603,8 +2603,11 @@
                         let data;
                         try { data = JSON.parse(ev.data) } catch { return }
                         if (data.type === "room_created") {
-                            st.code = data.code; st.joined = !0; st.players = data.players || [];
+                            st.code = data.code; st.role = data.role || "host"; st.slot = data.slot ?? 0; st.joined = !0; st.players = data.players || [];
                             st.msg = "Sala creada. Comparte el código con tu compañero."; render();
+                        } else if (data.type === "room_joined") {
+                            st.role = data.role || "guest"; st.slot = data.slot ?? 1; st.joined = !0; st.players = data.players || [];
+                            st.msg = "Te has unido como jugador 2 azul."; render();
                         } else if (data.type === "room_update") {
                             st.players = data.players || []; st.joined = st.players.length > 0;
                             st.msg = st.players.length > 1 ? "Jugador conectado. Ya podéis empezar." : "Esperando al segundo jugador…"; render();
@@ -2626,7 +2629,7 @@
                     else if (st.mode === "local")
                         h += '<button type="button" class="cvl-back" data-act="back">\u2190 Cambiar modo</button><h2 class="cvl-h2" style="margin-top:8px">Mismo dispositivo \u00B7 Elige personaje</h2><div class="cvl-slots">' + slot(0, "Jugador 1", keys[0]) + slot(1, "Jugador 2", keys[1]) + '</div><div class="cvl-actions"><div class="hint">Tambi\u00E9n puedes usar mandos: cada uno controla a un jugador. Pulsa <b>O</b> en la partida para abrir los ajustes.</div><button type="button" class="cvl-play" data-act="play">Jugar</button></div>';
                     else {
-                        h += '<button type="button" class="cvl-back" data-act="back">\u2190 Cambiar modo</button><h2 class="cvl-h2" style="margin-top:8px">Online \u00B7 Sala</h2><div class="cvl-slots">' + slot(0, "T\u00FA", "Anfitri\u00F3n") + '<div class="cvl-room"><div class="cvl-tabs"><button type="button" class="cvl-tab' + (st.tab === "create" ? " on" : "") + '" data-tab="create">Crear sala</button><button type="button" class="cvl-tab' + (st.tab === "join" ? " on" : "") + '" data-tab="join">Unirse</button></div>';
+                        h += '<button type="button" class="cvl-back" data-act="back">\u2190 Cambiar modo</button><h2 class="cvl-h2" style="margin-top:8px">Online \u00B7 Sala</h2><div class="cvl-slots">' + slot(st.role === "guest" ? 1 : 0, "T\u00FA", st.role === "guest" ? "Jugador 2 \u00B7 Azul" : "Anfitri\u00F3n") + '<div class="cvl-room"><div class="cvl-tabs"><button type="button" class="cvl-tab' + (st.tab === "create" ? " on" : "") + '" data-tab="create">Crear sala</button><button type="button" class="cvl-tab' + (st.tab === "join" ? " on" : "") + '" data-tab="join">Unirse</button></div>';
                         h += st.tab === "create" ? '<div class="cvl-code"><span>C\u00F3digo</span><b>' + st.code + '</b><button type="button" data-act="copy">Copiar</button></div><div class="cvl-plist"><div class="cvl-pl"><span class="dot"></span><span>T\u00FA (anfitri\u00F3n)</span></div>' + (st.players.length > 1 ? '<div class="cvl-pl"><span class="dot"></span><span>Jugador 2 conectado</span></div>' : '<div class="cvl-pl wait"><span class="dot"></span><span>Esperando al segundo jugador\u2026</span></div>') + '</div>' : '<div class="cvl-join"><input id="cv-join-in" maxlength="7" placeholder="CV-XXXX" spellcheck="false" autocomplete="off"><button type="button" data-act="join">Unirse</button></div>' + (st.msg ? '<div class="cvl-note">' + st.msg + "</div>" : "");
                         h += (st.msg && st.tab === "create" ? '<div class="cvl-note">' + st.msg + "</div>" : "") + '</div></div><div class="cvl-actions"><div class="hint">Comparte el código de sala con tu compañero. Cuando entre, podréis empezar la partida.</div><button type="button" class="cvl-play" data-act="play"' + (st.players.length < 2 ? ' disabled' : '') + '>Jugar online</button></div>';
                     }
@@ -4246,7 +4249,8 @@
                             return
                         }
                         this.paused || (this.keys[e.code] = !0,
-                        this.network?.socket?.readyState === 1 && this.network.socket.send(JSON.stringify({type: "input", code: e.code, down: !0})),
+                        this.network?.role === "guest" && ({KeyW: "ArrowUp", KeyA: "ArrowLeft", KeyS: "ArrowDown", KeyD: "ArrowRight", Space: "Enter"}[e.code] && (this.keys[{KeyW: "ArrowUp", KeyA: "ArrowLeft", KeyS: "ArrowDown", KeyD: "ArrowRight", Space: "Enter"}[e.code]] = !0)),
+                        this.network?.socket?.readyState === 1 && this.network.socket.send(JSON.stringify({type: "input", code: this.network?.role === "guest" ? ({KeyW: "ArrowUp", KeyA: "ArrowLeft", KeyS: "ArrowDown", KeyD: "ArrowRight", Space: "Enter"}[e.code] || e.code) : e.code, down: !0})),
                         document.activeElement instanceof HTMLElement && document.activeElement.tagName !== "INPUT" && document.activeElement.blur(),
                         (e.code === "Tab" || e.code.startsWith("Arrow") || e.code === "Enter" || e.code === "Space" || e.code === "Slash") && e.preventDefault(),
                         e.code === "Tab" && !e.repeat && this.cycleSoloPlayer(),
@@ -4260,7 +4264,8 @@
                     ;
                     this.onKeyUp = e => {
                         this.keys[e.code] = !1,
-                        this.network?.socket?.readyState === 1 && this.network.socket.send(JSON.stringify({type: "input", code: e.code, down: !1}))
+                        this.network?.role === "guest" && ({KeyW: "ArrowUp", KeyA: "ArrowLeft", KeyS: "ArrowDown", KeyD: "ArrowRight", Space: "Enter"}[e.code] && (this.keys[{KeyW: "ArrowUp", KeyA: "ArrowLeft", KeyS: "ArrowDown", KeyD: "ArrowRight", Space: "Enter"}[e.code]] = !1)),
+                        this.network?.socket?.readyState === 1 && this.network.socket.send(JSON.stringify({type: "input", code: this.network?.role === "guest" ? ({KeyW: "ArrowUp", KeyA: "ArrowLeft", KeyS: "ArrowDown", KeyD: "ArrowRight", Space: "Enter"}[e.code] || e.code) : e.code, down: !1}))
                     }
                     ;
                     this.onBlur = () => {
