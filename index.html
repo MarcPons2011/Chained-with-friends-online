@@ -4224,6 +4224,7 @@
                                 const q = this.players[i];
                                 q && (q.p.set(p.x, p.y, p.z), q.v.set(p.vx, p.vy, p.vz), q.yaw = p.yaw);
                             });
+                            data.view && (this.yaw = data.view.yaw, this.pitch = data.view.pitch, this.camDist = data.view.camDist);
                             this.won = !!data.won;
                         }
                     };
@@ -4274,6 +4275,7 @@
                     }
                     ;
                     this.onMouseMove = e => {
+                        if (this.network?.role === "guest") return;
                         (document.pointerLockElement === this.renderer.domElement || this.dragging) && (this.fly ? (this.flyYaw -= e.movementX * .0025,
                         this.flyPitch = Math.min(1.5, Math.max(-1.5, this.flyPitch + e.movementY * .0025))) : (this.yaw -= e.movementX * .0025,
                         this.pitch = Math.min(1.2, Math.max(-.22, this.pitch + e.movementY * .0025))))
@@ -4382,7 +4384,7 @@
                             biome: r,
                             activeSoloPlayer: this.activeSolo
                         })),
-                        this.network && this.network.role === "host" && this.network.socket?.readyState === 1 && e - this.netClock > 80 && (this.netClock = e, this.network.socket.send(JSON.stringify({type: "state", players: this.players.map(p => ({x: p.p.x, y: p.p.y, z: p.p.z, vx: p.v.x, vy: p.v.y, vz: p.v.z, yaw: p.yaw})), won: this.won}))),
+                        this.network && this.network.role === "host" && this.network.socket?.readyState === 1 && e - this.netClock > 80 && (this.netClock = e, this.network.socket.send(JSON.stringify({type: "state", players: this.players.map(p => ({x: p.p.x, y: p.p.y, z: p.p.z, vx: p.v.x, vy: p.v.y, vz: p.v.z, yaw: p.yaw})), view: {yaw: this.yaw, pitch: this.pitch, camDist: this.camDist}, won: this.won}))),
                         this.isSoftwareGl ? this.afterDraw( () => this.loop(performance.now())) : this.frameId = requestAnimationFrame(this.loop)
                     }
                     ;
