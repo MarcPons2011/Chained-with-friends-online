@@ -4222,6 +4222,11 @@
                     this.disposed = !1;
                     this.network = n.network || null;
                     this.remoteKeys = {};
+                    this.netTargets = [];
+                    this.netChainTargets = [];
+                    this.netTensionTarget = 0;
+                    this.netForceTarget = 0;
+                    this.netDistanceTarget = 2;
                     this.netClock = 0;
                     window.__CV_NET_RECEIVE = data => {
                         if (!this.network || this.disposed) return;
@@ -4235,17 +4240,25 @@
                             data.players.forEach((p, i) => {
                                 const q = this.players[i];
                                 if (!q) return;
-                                q.p.set(p.x, p.y, p.z);
-                                q.v.set(p.vx, p.vy, p.vz);
-                                q.yaw = p.yaw;
-                                q.ground = !!p.ground;
-                                q.gv.set(p.gvx || 0, p.gvy || 0, p.gvz || 0);
+                                const target = this.netTargets[i] || (this.netTargets[i] = {
+                                    p: q.p.clone(), v: q.v.clone(), gv: q.gv.clone(), yaw: q.yaw, ground: q.ground
+                                });
+                                target.p.set(p.x, p.y, p.z);
+                                target.v.set(p.vx, p.vy, p.vz);
+                                target.yaw = p.yaw;
+                                target.ground = !!p.ground;
+                                target.gv.set(p.gvx || 0, p.gvy || 0, p.gvz || 0);
                             });
                             if (this.chain && Array.isArray(data.chain?.points)) {
-                                data.chain.points.forEach((point, i) => this.chain.P[i]?.set(point[0], point[1], point[2]));
-                                this.chain.tensionRatio = data.chain.tensionRatio || 0;
-                                this.chain.tension = data.chain.tension || 0;
-                                this.chain.currentDistance = data.chain.currentDistance || 0;
+                                data.chain.points.forEach((point, i) => {
+                                    const current = this.chain.P[i];
+                                    if (!current) return;
+                                    const target = this.netChainTargets[i] || (this.netChainTargets[i] = current.clone());
+                                    target.set(point[0], point[1], point[2]);
+                                });
+                                this.netTensionTarget = data.chain.tensionRatio || 0;
+                                this.netForceTarget = data.chain.tension || 0;
+                                this.netDistanceTarget = data.chain.currentDistance || 0;
                             }
                             data.view && (this.yaw = data.view.yaw, this.pitch = data.view.pitch, this.camDist = data.view.camDist);
                             this.won = !!data.won;
@@ -4357,6 +4370,24 @@
                             }
                             this.started && !this.won && (this.elapsedRun += t)
                         }
+                        if (this.network?.role === "guest") {
+                            const blend = 1 - Math.exp(-24 * t);
+                            for (let i = 0; i < this.players.length; i++) {
+                                const player = this.players[i], target = this.netTargets[i];
+                                if (!target) continue;
+                                player.p.lerp(target.p, blend);
+                                player.v.lerp(target.v, blend);
+                                player.gv.lerp(target.gv, blend);
+                                const yawDelta = Math.atan2(Math.sin(target.yaw - player.yaw), Math.cos(target.yaw - player.yaw));
+                                player.yaw += yawDelta * blend;
+                                player.ground = target.ground;
+                            }
+                            for (let i = 0; i < this.chain.P.length; i++)
+                                this.netChainTargets[i] && this.chain.P[i].lerp(this.netChainTargets[i], blend);
+                            this.chain.tensionRatio += (this.netTensionTarget - this.chain.tensionRatio) * blend;
+                            this.chain.tension += (this.netForceTarget - this.chain.tension) * blend;
+                            this.chain.currentDistance += (this.netDistanceTarget - this.chain.currentDistance) * blend;
+                        }
                         for (let l = 0; l < this.players.length; l++) {
                             let d = this.players[l];
                             d.g.position.copy(d.p),
@@ -4408,7 +4439,7 @@
                             biome: r,
                             activeSoloPlayer: this.activeSolo
                         })),
-                        this.network && this.network.role === "host" && this.network.socket?.readyState === 1 && e - this.netClock > 80 && (this.netClock = e, this.network.socket.send(JSON.stringify({type: "state", players: this.players.map(p => ({x: p.p.x, y: p.p.y, z: p.p.z, vx: p.v.x, vy: p.v.y, vz: p.v.z, yaw: p.yaw, ground: p.ground, gvx: p.gv.x, gvy: p.gv.y, gvz: p.gv.z})), chain: {points: this.chain.P.map(p => [p.x, p.y, p.z]), tensionRatio: this.chain.tensionRatio, tension: this.chain.tension, currentDistance: this.chain.currentDistance}, view: {yaw: this.yaw, pitch: this.pitch, camDist: this.camDist}, won: this.won}))),
+                        this.network && this.network.role === "host" && this.network.socket?.readyState === 1 && e - this.netClock > 33 && (this.netClock = e, this.network.socket.send(JSON.stringify({type: "state", players: this.players.map(p => ({x: p.p.x, y: p.p.y, z: p.p.z, vx: p.v.x, vy: p.v.y, vz: p.v.z, yaw: p.yaw, ground: p.ground, gvx: p.gv.x, gvy: p.gv.y, gvz: p.gv.z})), chain: {points: this.chain.P.map(p => [p.x, p.y, p.z]), tensionRatio: this.chain.tensionRatio, tension: this.chain.tension, currentDistance: this.chain.currentDistance}, view: {yaw: this.yaw, pitch: this.pitch, camDist: this.camDist}, won: this.won}))),
                         this.isSoftwareGl ? this.afterDraw( () => this.loop(performance.now())) : this.frameId = requestAnimationFrame(this.loop)
                     }
                     ;
@@ -5417,6 +5448,7 @@
                 CVLOBBY = cvLobbyInit({
                     onPlay: H => {
                         window.__CV_SETUP = {...H, network: H.mode === "online" ? {socket: H.socket, role: H.role} : null},
+                        H.mode === "online" && H.role === "guest" && (t = {...t, quality: "performance"}),
                         H.mode === "online" && Ee(),
                         s?.setPaused(n)
                     }
