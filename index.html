@@ -4317,9 +4317,13 @@
                     ;
                     this.onMouseMove = e => {
                         if (document.pointerLockElement !== this.renderer.domElement && !this.dragging) return;
-                        this.fly ? (this.flyYaw -= e.movementX * .0025,
-                        this.flyPitch = Math.min(1.5, Math.max(-1.5, this.flyPitch + e.movementY * .0025))) : (this.yaw -= e.movementX * .0025,
-                        this.pitch = Math.min(1.2, Math.max(-.22, this.pitch + e.movementY * .0025));
+                        if (this.fly) {
+                            this.flyYaw -= e.movementX * .0025;
+                            this.flyPitch = Math.min(1.5, Math.max(-1.5, this.flyPitch + e.movementY * .0025));
+                        } else {
+                            this.yaw -= e.movementX * .0025;
+                            this.pitch = Math.min(1.2, Math.max(-.22, this.pitch + e.movementY * .0025));
+                        }
                         if (this.network?.role === "guest" && this.network.socket?.readyState === 1 && performance.now() - this.lastCameraSend > 33) {
                             this.lastCameraSend = performance.now();
                             this.network.socket.send(JSON.stringify({type: "camera", yaw: this.yaw}));
