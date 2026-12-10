@@ -2588,7 +2588,7 @@
                   , ICON_ONLINE = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="19"/><path d="M5 24h38M24 5c6 5 9 12 9 19s-3 14-9 19c-6-5-9-12-9-19s3-14 9-19z"/></svg>'
                   , LOGO = '<svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="#1a0b05" stroke-width="2.6" stroke-linecap="round"><rect x="3" y="11" width="12" height="10" rx="5"/><rect x="17" y="11" width="12" height="10" rx="5"/></svg>'
                   , colors = ["#e65a40", "#408ce6"]
-                  , keys = ["WASD \u00B7 Mayús \u00B7 Espacio", "Flechas \u00B7 Mayús der. \u00B7 Intro"]
+                  , keys = ["WASD \u00B7 Mayús \u00B7 Espacio \u00B7 F tira", "Flechas \u00B7 Mayús der. \u00B7 Intro \u00B7 - tira"]
                   , slot = (i, title, sub) => '<section class="cvl-slot" style="--c:' + colors[i] + '"><header><span class="cvl-badge">J' + (i + 1) + "</span><b>" + title + "</b><small>" + sub + '</small></header><div class="cvl-chars">' + CV_CHARS.map(ch => '<button type="button" class="cvl-char' + (st.pick[i] === ch.id && ch.ok ? " sel" : "") + (ch.ok ? "" : " locked") + '" data-slot="' + i + '" data-char="' + ch.id + '"' + (ch.ok ? "" : " disabled") + ">" + cvAvatar(colors[i], !ch.ok) + "<b>" + ch.name + "</b><small>" + ch.desc + "</small></button>").join("") + "</div></section>"
                   , connectRoom = () => {
                     if (st.socket && (st.socket.readyState === WebSocket.OPEN || st.socket.readyState === WebSocket.CONNECTING)) return;
@@ -2631,7 +2631,7 @@
                     else {
                         h += '<button type="button" class="cvl-back" data-act="back">\u2190 Cambiar modo</button><h2 class="cvl-h2" style="margin-top:8px">Online \u00B7 Sala</h2><div class="cvl-slots">' + slot(st.role === "guest" ? 1 : 0, "T\u00FA", st.role === "guest" ? "Jugador 2 \u00B7 Azul" : "Anfitri\u00F3n") + '<div class="cvl-room"><div class="cvl-tabs"><button type="button" class="cvl-tab' + (st.tab === "create" ? " on" : "") + '" data-tab="create">Crear sala</button><button type="button" class="cvl-tab' + (st.tab === "join" ? " on" : "") + '" data-tab="join">Unirse</button></div>';
                         h += st.tab === "create" ? '<div class="cvl-code"><span>C\u00F3digo</span><b>' + st.code + '</b><button type="button" data-act="copy">Copiar</button></div><div class="cvl-plist"><div class="cvl-pl"><span class="dot"></span><span>T\u00FA (anfitri\u00F3n)</span></div>' + (st.players.length > 1 ? '<div class="cvl-pl"><span class="dot"></span><span>Jugador 2 conectado</span></div>' : '<div class="cvl-pl wait"><span class="dot"></span><span>Esperando al segundo jugador\u2026</span></div>') + '</div>' : '<div class="cvl-join"><input id="cv-join-in" maxlength="7" placeholder="CV-XXXX" spellcheck="false" autocomplete="off"><button type="button" data-act="join">Unirse</button></div>' + (st.msg ? '<div class="cvl-note">' + st.msg + "</div>" : "");
-                        h += (st.msg && st.tab === "create" ? '<div class="cvl-note">' + st.msg + "</div>" : "") + '</div></div><div class="cvl-actions"><div class="hint">Comparte el código de sala con tu compañero. Cuando entre, podréis empezar la partida.</div><button type="button" class="cvl-play" data-act="play"' + (st.players.length < 2 ? ' disabled' : '') + '>Jugar online</button></div>';
+                        h += (st.msg && st.tab === "create" ? '<div class="cvl-note">' + st.msg + "</div>" : "") + '</div></div><div class="cvl-actions"><div class="hint">Comparte el código de sala con tu compañero. En la partida, mantén E para tirar de la cadena y atraerlo.</div><button type="button" class="cvl-play" data-act="play"' + (st.players.length < 2 ? ' disabled' : '') + '>Jugar online</button></div>';
                     }
                     el.innerHTML = h + "</div>";
                     const inp = document.getElementById("cv-join-in");
@@ -2929,7 +2929,7 @@
                     for (let d = 1; d < J; d++) {
                         let h = this.P[d]
                           , p = this.Q[d];
-                        Ke.subVectors(h, p).multiplyScalar(.985).add(h),
+                        Ke.subVectors(h, p).multiplyScalar(.99).add(h),
                         Ke.y -= l,
                         p.copy(h),
                         h.copy(Ke);
@@ -2944,7 +2944,7 @@
                               , T = b * S - M * A
                               , y = h.y - m.p.y
                               , C = b * A + M * S;
-                            Math.abs(T) < m.h.x && Math.abs(C) < m.h.z && Math.abs(y) < m.h.y && (h.y = m.p.y + m.h.y + .06)
+                            Math.abs(T) < m.h.x && Math.abs(C) < m.h.z && Math.abs(y) < m.h.y && (h.y = m.p.y + m.h.y + .06, p.y = h.y)
                         }
                     }
                     this.P[0].copy(Te),
@@ -4296,7 +4296,7 @@
                         (e.code === "Tab" || e.code.startsWith("Arrow") || e.code === "Enter" || e.code === "Space" || e.code === "Slash") && e.preventDefault(),
                         e.code === "Tab" && !e.repeat && this.cycleSoloPlayer(),
                         e.code === "KeyR" && !e.repeat && this.reset(),
-                        ["KeyW", "KeyA", "KeyS", "KeyD", "Space", "KeyE", "KeyQ", "Period", "Slash", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Enter", "Numpad0"].includes(e.code) && (this.started = !0),
+                        ["KeyW", "KeyA", "KeyS", "KeyD", "Space", "KeyE", "KeyQ", "Period", "Slash", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Enter", "Numpad0", "KeyF", "Minus", "NumpadSubtract"].includes(e.code) && (this.started = !0),
                         e.repeat || this.players.forEach( (t, n) => {
                             this.isJumpTriggeredForPlayer(n, e.code) && (t.buf = .25)
                         }
@@ -5045,6 +5045,9 @@
                       , s = 0
                       , r = !1
                       , l = !1;
+                    const pullKeys = this.network && this.network.role === "host" && t === 1 ? this.remoteKeys : this.keys;
+                    const pullCode = this.network ? "KeyE" : t === 0 ? "KeyF" : "Minus";
+                    const pulling = !!pullKeys[pullCode] || (!this.network && t === 1 && !!pullKeys.NumpadSubtract);
                     if (o)
                         if (this.activeSolo !== null) {
                             let L = he[0]
@@ -5112,7 +5115,19 @@
                     e.gb.ring && (e.gb.ring.material.emissiveIntensity = 2.6),
                     e.gb.beacon && (e.gb.beacon.material.opacity = .34),
                     this.cpToastUntil = performance.now() + 2e3),
-                    e.p.y < Math.max(-2.6, e.safe.y - 22) && this.respawnToCheckpoint()
+                    e.p.y < Math.max(-2.6, e.safe.y - 22) && this.respawnToCheckpoint();
+                    if (pulling) {
+                        const partner = this.players[1 - t];
+                        dt.subVectors(e.p, partner.p);
+                        const distance = dt.length();
+                        if (distance > 1.35) {
+                            dt.divideScalar(distance);
+                            const acceleration = Math.min(19, 10 + Math.max(0, distance - 3) * 1.5);
+                            const pullStep = acceleration * n;
+                            partner.v.addScaledVector(dt, pullStep);
+                            e.v.addScaledVector(dt, -pullStep * .12);
+                        }
+                    }
                 }
                 resolveCollision(e, t) {
                     let n = e.p.y + .9
