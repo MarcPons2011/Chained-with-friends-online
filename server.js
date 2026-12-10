@@ -51,8 +51,14 @@ wss.on('connection', ws => {
     if (msg.type === 'release_all') {
       const peer = room.clients[1 - ws.slot]; send(peer, {type:'release_all'}); return;
     }
+    if (msg.type === 'camera' && ws.slot === 1 && Number.isFinite(msg.yaw)) {
+      const host = room.clients[0]; send(host, {type:'camera', yaw:msg.yaw}); return;
+    }
     if (msg.type === 'input' && typeof msg.code === 'string') {
-      const peer = room.clients[1 - ws.slot]; send(peer, {type:'input', code:msg.code, down:!!msg.down}); return;
+      const peer = room.clients[1 - ws.slot];
+      const payload = {type:'input', code:msg.code, down:!!msg.down};
+      if (Number.isFinite(msg.yaw)) payload.yaw = msg.yaw;
+      send(peer, payload); return;
     }
     if (msg.type === 'state' && ws.slot === 0 && Array.isArray(msg.players)) {
       const guest = room.clients[1]; send(guest, msg); return;

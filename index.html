@@ -2615,7 +2615,7 @@
                             st.msg = data.message || "No se pudo conectar con el servidor."; st.connected = !1; render();
                         } else if (data.type === "start") {
                             hide(); cb.onPlay && cb.onPlay({mode: "online", players: st.pick.slice(), room: st.code, socket: st.socket, role: st.role});
-                        } else if ((data.type === "input" || data.type === "state" || data.type === "release_all") && window.__CV_NET_RECEIVE) {
+                        } else if ((data.type === "input" || data.type === "state" || data.type === "release_all" || data.type === "camera") && window.__CV_NET_RECEIVE) {
                             window.__CV_NET_RECEIVE(data);
                         }
                     };
@@ -4227,13 +4227,18 @@
                     this.netTensionTarget = 0;
                     this.netForceTarget = 0;
                     this.netDistanceTarget = 2;
+                    this.remoteYaw = null;
+                    this.lastCameraSend = 0;
                     this.netClock = 0;
                     window.__CV_NET_RECEIVE = data => {
                         if (!this.network || this.disposed) return;
                         const remote = this.network.role === "host" ? 1 : 0;
                         if (data.type === "input") {
                             this.remoteKeys[data.code] = !!data.down;
+                            Number.isFinite(data.yaw) && this.network.role === "host" && (this.remoteYaw = data.yaw);
                             data.down && this.isJumpTriggeredForPlayer(remote, data.code) && (this.players[remote].buf = .25);
+                        } else if (data.type === "camera" && this.network.role === "host" && Number.isFinite(data.yaw)) {
+                            this.remoteYaw = data.yaw;
                         } else if (data.type === "release_all") {
                             for (const code in this.remoteKeys) this.remoteKeys[code] = false;
                         } else if (data.type === "state" && this.network.role === "guest" && Array.isArray(data.players)) {
@@ -4286,7 +4291,7 @@
                         }
                         this.paused || (this.keys[e.code] = !0,
                         this.network?.role === "guest" && ({KeyW: "ArrowUp", KeyA: "ArrowLeft", KeyS: "ArrowDown", KeyD: "ArrowRight", Space: "Enter"}[e.code] && (this.keys[{KeyW: "ArrowUp", KeyA: "ArrowLeft", KeyS: "ArrowDown", KeyD: "ArrowRight", Space: "Enter"}[e.code]] = !0)),
-                        this.network?.socket?.readyState === 1 && this.network.socket.send(JSON.stringify({type: "input", code: this.network?.role === "guest" ? ({KeyW: "ArrowUp", KeyA: "ArrowLeft", KeyS: "ArrowDown", KeyD: "ArrowRight", Space: "Enter"}[e.code] || e.code) : e.code, down: !0})),
+                        this.network?.socket?.readyState === 1 && this.network.socket.send(JSON.stringify({type: "input", code: this.network?.role === "guest" ? ({KeyW: "ArrowUp", KeyA: "ArrowLeft", KeyS: "ArrowDown", KeyD: "ArrowRight", Space: "Enter"}[e.code] || e.code) : e.code, down: !0, yaw: this.yaw})),
                         document.activeElement instanceof HTMLElement && document.activeElement.tagName !== "INPUT" && document.activeElement.blur(),
                         (e.code === "Tab" || e.code.startsWith("Arrow") || e.code === "Enter" || e.code === "Space" || e.code === "Slash") && e.preventDefault(),
                         e.code === "Tab" && !e.repeat && this.cycleSoloPlayer(),
@@ -4301,7 +4306,7 @@
                     this.onKeyUp = e => {
                         this.keys[e.code] = !1,
                         this.network?.role === "guest" && ({KeyW: "ArrowUp", KeyA: "ArrowLeft", KeyS: "ArrowDown", KeyD: "ArrowRight", Space: "Enter"}[e.code] && (this.keys[{KeyW: "ArrowUp", KeyA: "ArrowLeft", KeyS: "ArrowDown", KeyD: "ArrowRight", Space: "Enter"}[e.code]] = !1)),
-                        this.network?.socket?.readyState === 1 && this.network.socket.send(JSON.stringify({type: "input", code: this.network?.role === "guest" ? ({KeyW: "ArrowUp", KeyA: "ArrowLeft", KeyS: "ArrowDown", KeyD: "ArrowRight", Space: "Enter"}[e.code] || e.code) : e.code, down: !1}))
+                        this.network?.socket?.readyState === 1 && this.network.socket.send(JSON.stringify({type: "input", code: this.network?.role === "guest" ? ({KeyW: "ArrowUp", KeyA: "ArrowLeft", KeyS: "ArrowDown", KeyD: "ArrowRight", Space: "Enter"}[e.code] || e.code) : e.code, down: !1, yaw: this.yaw}))
                     }
                     ;
                     this.onBlur = () => {
@@ -4311,9 +4316,14 @@
                     }
                     ;
                     this.onMouseMove = e => {
-                        (document.pointerLockElement === this.renderer.domElement || this.dragging) && (this.fly ? (this.flyYaw -= e.movementX * .0025,
+                        if (document.pointerLockElement !== this.renderer.domElement && !this.dragging) return;
+                        this.fly ? (this.flyYaw -= e.movementX * .0025,
                         this.flyPitch = Math.min(1.5, Math.max(-1.5, this.flyPitch + e.movementY * .0025))) : (this.yaw -= e.movementX * .0025,
-                        this.pitch = Math.min(1.2, Math.max(-.22, this.pitch + e.movementY * .0025))))
+                        this.pitch = Math.min(1.2, Math.max(-.22, this.pitch + e.movementY * .0025));
+                        if (this.network?.role === "guest" && this.network.socket?.readyState === 1 && performance.now() - this.lastCameraSend > 33) {
+                            this.lastCameraSend = performance.now();
+                            this.network.socket.send(JSON.stringify({type: "camera", yaw: this.yaw}));
+                        }
                     }
                     ;
                     this.onPointerDown = () => {
@@ -4352,7 +4362,7 @@
                         if (this.lastTime = e,
                         this.fly && (this.flyT += t),
                         window.__CV_LOBBY && (this.yaw += t * .12),
-                        !this.paused && !this.fly && this.network?.role !== "guest") {
+                        !this.paused && !this.fly) {
                             this.acc += t,
                             this.pollGamepads();
                             let l = 1 / 120;
@@ -4362,8 +4372,12 @@
                                 let d = this.world.boxes;
                                 for (let h = 0; h < d.length; h++)
                                     this.stepPlatform(d[h], l);
-                                this.stepPlayer(this.players[0], 0, l),
-                                this.stepPlayer(this.players[1], 1, l),
+                                if (this.network?.role === "guest") {
+                                    this.stepPlayer(this.players[1], 1, l);
+                                } else {
+                                    this.stepPlayer(this.players[0], 0, l);
+                                    this.stepPlayer(this.players[1], 1, l);
+                                }
                                 this.chain.stepPhysics(this.players[0], this.players[1], d, l)
                             }
                             this.started && !this.won && (this.elapsedRun += t)
@@ -5043,9 +5057,10 @@
                             r = !!K[L.run],
                             l = L.jump.some(q => K[q])
                         }
-                    let d = Math.min(Math.hypot(c, s), 1)
-                      , h = Math.sin(this.yaw)
-                      , p = Math.cos(this.yaw)
+                    let moveYaw = this.network?.role === "host" && t === 1 && Number.isFinite(this.remoteYaw) ? this.remoteYaw : this.yaw
+                      , d = Math.min(Math.hypot(c, s), 1)
+                      , h = Math.sin(moveYaw)
+                      , p = Math.cos(moveYaw)
                       , f = c * p + s * h
                       , m = -c * h + s * p
                       , b = Math.hypot(f, m);
