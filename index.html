@@ -4382,7 +4382,8 @@
                                     this.stepPlayer(this.players[0], 0, l);
                                     this.stepPlayer(this.players[1], 1, l);
                                 }
-                                this.chain.stepPhysics(this.players[0], this.players[1], d, l)
+                                this.chain.stepPhysics(this.players[0], this.players[1], d, l),
+                                this.applyPullForces(l)
                             }
                             this.started && !this.won && (this.elapsedRun += t)
                         }
@@ -4675,6 +4676,11 @@
                         f.idle?.play(),
                         p.update(0),
                         s.updateMatrixWorld(!0);
+                        let pullBones = {};
+                        s.traverse(T => {
+                            T.isBone && /^(UpperArm|LowerArm|Palm)\.[LR]$/.test(T.name) && (pullBones[T.name] = T)
+                        }
+                        );
                         let m = 1e9
                           , b = -1e9
                           , M = new E.Vector3;
@@ -4695,7 +4701,8 @@
                         e.an = {
                             mixer: p,
                             act: f,
-                            cur: "idle"
+                            cur: "idle",
+                            pullBones: pullBones
                         }
                     }
                       , o = window.__CADENA_GLB_B64__;
@@ -5117,16 +5124,19 @@
                     e.gb.beacon && (e.gb.beacon.material.opacity = .34),
                     this.cpToastUntil = performance.now() + 2e3),
                     e.p.y < Math.max(-2.6, e.safe.y - 22) && this.respawnToCheckpoint();
-                    if (pulling) {
+                }
+                applyPullForces(e) {
+                    for (let t = 0; t < this.players.length; t++) {
+                        const puller = this.players[t];
+                        if (!puller.pulling) continue;
                         const partner = this.players[1 - t];
-                        dt.subVectors(e.p, partner.p);
+                        dt.subVectors(puller.p, partner.p);
                         const distance = dt.length();
-                        if (distance > 1.35) {
-                            dt.divideScalar(distance);
-                            const acceleration = Math.min(19, 10 + Math.max(0, distance - 3) * 1.5);
-                            const pullStep = acceleration * n;
-                            partner.v.addScaledVector(dt, pullStep);
-                        }
+                        if (distance < .05) continue;
+                        dt.divideScalar(distance);
+                        const acceleration = 72;
+                        partner.v.addScaledVector(dt, acceleration * e);
+                        partner.v.length() > 45 && partner.v.setLength(45);
                     }
                 }
                 resolveCollision(e, t) {
@@ -5243,7 +5253,31 @@
                         let c = this.playAnim(e, o > 3.5 ? "rjump" : "jump", .1, o > 3.5 ? 1.15 : 1.35, !0);
                         c && e.v.y < 1 && (c.time = c.getClip().duration * .5)
                     }
-                    n.mixer.update(t)
+                    n.mixer.update(t);
+                    e.pullPose = (e.pullPose || 0) + ((e.pulling ? 1 : 0) - (e.pullPose || 0)) * (1 - Math.exp(-12 * t));
+                    if (e.pullPose > .001 && n.pullBones) {
+                        const phase = Math.sin(this.simTime * 9) * .16;
+                        const pose = e.pullPose;
+                        const axis = new E.Vector3(1, 0, 0);
+                        const offset = new E.Quaternion();
+                        for (const side of ["L", "R"]) {
+                            const upper = n.pullBones[`UpperArm.${side}`];
+                            const lower = n.pullBones[`LowerArm.${side}`];
+                            const palm = n.pullBones[`Palm.${side}`];
+                            if (upper) {
+                                offset.setFromAxisAngle(axis, pose * (.58 + phase));
+                                upper.quaternion.multiply(offset);
+                            }
+                            if (lower) {
+                                offset.setFromAxisAngle(axis, pose * (1.0 + phase * .5));
+                                lower.quaternion.multiply(offset);
+                            }
+                            if (palm) {
+                                offset.setFromAxisAngle(axis, pose * -.24);
+                                palm.quaternion.multiply(offset);
+                            }
+                        }
+                    }
                 }
                 afterDraw(e) {
                     let t = this.renderer.getContext();
