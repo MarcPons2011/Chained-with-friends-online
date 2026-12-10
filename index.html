@@ -5134,7 +5134,7 @@
                         const distance = dt.length();
                         if (distance < .05) continue;
                         dt.divideScalar(distance);
-                        const acceleration = 72;
+                        const acceleration = 42;
                         partner.v.addScaledVector(dt, acceleration * e);
                         partner.v.length() > 45 && partner.v.setLength(45);
                     }
