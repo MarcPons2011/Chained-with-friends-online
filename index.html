@@ -3614,6 +3614,7 @@
                   , T = []
                   , y = []
                   , C = []
+                  , raceway = null
                   , V = (w, k, I, B, G, g, D, R={}) => {
                     let O = s(new a.BoxGeometry(B,G,g));
                     _t(O, B, G, g);
@@ -3908,6 +3909,98 @@
                             P.emissiveIntensity = .65,
                             u + 11
                         },
+                        fork() {
+                            const u = 0;
+                            g += .7;
+                            const startY = g;
+                            X(u + 1.5, 0, startY, 6, .55, 3, "rock", {cloneMat: !0});
+                            for (let x = 0; x < 6; x++) {
+                                const forward = 4.7 + x * 3.45
+                                  , height = startY + .35 + x * .34
+                                  , safe = X(u + forward, 0, height, 4.2, .48, 3.25, "rock", {cloneMat: !0});
+                                safe.m.material.emissive.setHex(0x123b42),
+                                safe.m.material.emissiveIntensity = .28
+                            }
+                            const shortcutX = [4.8, 5.1, 4.8, 2.3]
+                              , shortcutY = [.65, 1.15, 1.65, 2.15];
+                            for (let x = 0; x < shortcutX.length; x++) {
+                                const fast = X(u + 5 + x * 5.5, shortcutX[x], startY + shortcutY[x], 1.65, .5, 1.8, "rock", {cloneMat: !0});
+                                fast.m.material.emissive.setHex(0xff842b),
+                                fast.m.material.emissiveIntensity = .72
+                            }
+                            g = startY + 2.45;
+                            X(u + 25, 0, g, 6.2, .55, 3.6, "rock", {cloneMat: !0});
+                            return u + 27
+                        },
+                        trampoline() {
+                            const u = 0;
+                            g += .55;
+                            const startY = g;
+                            X(u + 1.5, 0, startY, 6, .55, 3, "rock", {cloneMat: !0});
+                            const pads = [[5.2, startY + .8], [10.8, startY + 4.2], [16.4, startY + 7.6]];
+                            for (const [forward, height] of pads) {
+                                const pad = X(u + forward, 0, height, 3.7, .58, 2.7, "rock", {type: "tramp", cloneMat: !0});
+                                pad.m.material.emissive.setHex(0x00bfc8),
+                                pad.m.material.emissiveIntensity = .95;
+                                const rim = re(s(new a.TorusGeometry(.72, .075, 8, 20)), M, u + forward, 0, height + .34);
+                                rim.rotation.x = Math.PI / 2
+                            }
+                            g = startY + 8.7;
+                            X(u + 22, 0, g, 6, .55, 3.8, "rock", {cloneMat: !0});
+                            return u + 24
+                        },
+                        roadRush() {
+                            const u = 0;
+                            g += .6;
+                            const roadY = g
+                              , first = new a.Vector3(ne(u + 1.4, 0), roadY, Z(u + 1.4, 0))
+                              , dir = new a.Vector3(Math.cos(G), 0, Math.sin(G));
+                            for (let x = 0; x < 10; x++) {
+                                const tile = X(u + 2.7 + x * 2.55, 0, roadY, 5.2, .4, 2.65, "wood", {type: "rush", cloneMat: !0});
+                                tile.m.material.emissive.setHex(0x6b1d08),
+                                tile.m.material.emissiveIntensity = .32
+                            }
+                            const car = new a.Group
+                              , bodyMat = s(new a.MeshStandardMaterial({color: 0xd63224, metalness: .38, roughness: .32}))
+                              , glassMat = s(new a.MeshStandardMaterial({color: 0x8bd6e8, metalness: .25, roughness: .18, emissive: 0x17404b, emissiveIntensity: .35}))
+                              , tireMat = s(new a.MeshStandardMaterial({color: 0x17191d, roughness: .82}))
+                              , lightMat = s(new a.MeshStandardMaterial({color: 0xfff1ba, emissive: 0xffbd45, emissiveIntensity: 2.2}))
+                              , tailMat = s(new a.MeshStandardMaterial({color: 0xff3527, emissive: 0xff1608, emissiveIntensity: 1.4}))
+                              , wheels = [];
+                            const carPart = (geometry, material, x, y, z) => {
+                                const mesh = new a.Mesh(s(geometry), material);
+                                mesh.position.set(x, y, z),
+                                mesh.castShadow = !0,
+                                car.add(mesh);
+                                return mesh
+                            };
+                            carPart(new a.BoxGeometry(1.55,.62,2.85), bodyMat, 0, .72, 0);
+                            carPart(new a.BoxGeometry(1.22,.62,1.36), glassMat, 0, 1.28, -.12);
+                            carPart(new a.BoxGeometry(1.42,.2,.72), bodyMat, 0, 1.02, .86);
+                            carPart(new a.BoxGeometry(1.62,.16,.18), tireMat, 0, .47, 1.42);
+                            carPart(new a.BoxGeometry(1.62,.16,.18), tireMat, 0, .47, -1.42);
+                            for (const x of [-.53, .53]) {
+                                carPart(new a.BoxGeometry(.2,.16,.08), lightMat, x, .78, 1.46);
+                                carPart(new a.BoxGeometry(.2,.16,.08), tailMat, x, .78, -1.46)
+                            }
+                            const wheelGeo = s(new a.CylinderGeometry(.34,.34,.2,12));
+                            for (const x of [-.82, .82])
+                                for (const z of [-.92, .92]) {
+                                    const wheel = new a.Mesh(wheelGeo, tireMat);
+                                    wheel.position.set(x, .37, z),
+                                    wheel.rotation.z = Math.PI / 2,
+                                    wheel.castShadow = !0,
+                                    car.add(wheel),
+                                    wheels.push(wheel)
+                                }
+                            car.rotation.y = Math.PI / 2 - G,
+                            car.position.copy(first),
+                            i.add(car),
+                            raceway = {start: first, dir: dir, length: 25, y: roadY, yaw: Math.PI / 2 - G, car: car, wheels: wheels};
+                            g += .7;
+                            X(u + 27, 0, g, 7, .6, 4, "rock", {cloneMat: !0});
+                            return u + 29
+                        },
                         island() {
                             let u = ce() * .8
                               , x = D < .22;
@@ -3952,6 +4045,12 @@
                         if (R - j >= 8)
                             u = "island",
                             j = R;
+                        else if (R === 7 || R === 29)
+                            u = "trampoline";
+                        else if (R === 10 || R === 22)
+                            u = "fork";
+                        else if (R === 17)
+                            u = "roadRush";
                         else {
                             let P = R < 7 ? Tt : xt;
                             do
@@ -4107,9 +4206,22 @@
                 }
                 return {
                     boxes: S,
+                    raceway: raceway,
                     checkpointRings: C,
                     goalPos: ee,
-                    update(w, k, I, B, G, g) {
+                    update(w, k, I, B, G, g, players) {
+                        if (raceway) {
+                            let progress = 0;
+                            for (const player of players || []) {
+                                const dx = player.p.x - raceway.start.x
+                                  , dz = player.p.z - raceway.start.z
+                                  , along = dx * raceway.dir.x + dz * raceway.dir.z
+                                  , side = Math.abs(dx * raceway.dir.z - dz * raceway.dir.x);
+                                side < 8 && player.p.y > raceway.y - 2 && (progress = Math.max(progress, Math.min(raceway.length, Math.max(0, along))))
+                            }
+                            raceway.car.position.copy(raceway.start).addScaledVector(raceway.dir, Math.min(raceway.length, progress + 2.7)),
+                            raceway.wheels.forEach(wheel => wheel.rotation.x = k * 5)
+                        }
                         let D = a.MathUtils.clamp((I - 4) / (ee.y - 4), 0, 1);
                         _e += (D - _e) * Math.min(1, w * 2.5);
                         let R = _e;
@@ -4432,7 +4544,7 @@
                         this.sun.target.position.copy(this.camTarget),
                         this.sun.target.updateMatrixWorld();
                         let s = this.fly ? this.camera.position.y : (this.players[0].p.y + this.players[1].p.y) * .5
-                          , r = this.world.update(t, this.simTime + this.flyT, s, this.camera.position, this.camTarget, n);
+                          , r = this.world.update(t, this.simTime + this.flyT, s, this.camera.position, this.camTarget, n, this.players);
                         this.fly && this.scene.fog && (this.scene.fog.density *= .3);
                         for (let l = 0; l < this.world.checkpointRings.length; l++)
                             this.world.checkpointRings[l].rotation.z = Math.sin(this.simTime * 1.4 + l) * .08;
@@ -5019,18 +5131,18 @@
                     } else if (e.type === "spin")
                         e.yaw += e.w * t,
                         e.m.rotation.y = e.yaw;
-                    else if (e.type === "crumb") {
+                    else if (e.type === "crumb" || e.type === "rush") {
                         let n = e.m.material;
-                        e.st === 1 ? (n.emissive.setHex(16726544),
-                        n.emissiveIntensity = 1.65,
+                        e.st === 1 ? (n.emissive.setHex(e.type === "rush" ? 16724753 : 16726544),
+                        n.emissiveIntensity = e.type === "rush" ? 2.1 : 1.65,
                         e.t -= t,
-                        e.p.x = e.o.x + (Math.random() - .5) * .08,
-                        e.p.z = e.o.z + (Math.random() - .5) * .08,
+                        e.p.x = e.o.x + (Math.random() - .5) * (e.type === "rush" ? .16 : .08),
+                        e.p.z = e.o.z + (Math.random() - .5) * (e.type === "rush" ? .16 : .08),
                         e.t <= 0 && (e.p.copy(e.o),
                         e.st = 2,
                         e.on = !1,
                         e.fv = 0,
-                        e.t = 3)) : e.st === 2 ? (e.fv -= 18 * t,
+                        e.t = e.type === "rush" ? 7 : 3)) : e.st === 2 ? (e.fv -= 18 * t,
                         e.p.y += e.fv * t,
                         e.m.rotation.x += .65 * t,
                         e.t -= t,
@@ -5040,10 +5152,18 @@
                         e.t <= 0 && (e.p.copy(e.o),
                         e.m.rotation.set(0, 0, 0),
                         e.m.visible = !0,
-                        n.emissive.setHex(0),
-                        n.emissiveIntensity = 0,
+                        n.emissive.setHex(e.type === "rush" ? 0x6b1d08 : 0),
+                        n.emissiveIntensity = e.type === "rush" ? .32 : 0,
                         e.on = !0,
                         e.st = 0))
+                    } else if (e.type === "tramp" && e.st > 0) {
+                        e.t -= t;
+                        const pulse = Math.max(0, e.t / .42);
+                        e.m.scale.y = 1 + Math.sin((1 - pulse) * Math.PI) * .16,
+                        e.m.material.emissiveIntensity = .95 + (1 - pulse) * 1.1,
+                        e.t <= 0 && (e.st = 0,
+                        e.m.scale.y = 1,
+                        e.m.material.emissiveIntensity = .95)
                     }
                 }
                 stepPlayer(e, t, n) {
@@ -5159,13 +5279,22 @@
                             if (e.p.y = b,
                             e.v.y < t.v.y && (e.v.y = t.v.y),
                             e.lock <= 0) {
-                                e.ground = !0,
                                 e.gb = t;
                                 let M = e.p.x - t.p.x
                                   , S = e.p.z - t.p.z;
-                                e.gv.set(t.v.x + t.w * S, t.v.y, t.v.z - t.w * M),
-                                t.type === "crumb" && t.st === 0 && (t.st = 1,
-                                t.t = this.config.crumbleWarn)
+                                e.gv.set(t.v.x + t.w * S, t.v.y, t.v.z - t.w * M);
+                                if (t.type === "tramp" && e.v.y <= t.v.y + .01) {
+                                    e.v.y = Math.max(e.v.y, 17.5 + e.gv.y),
+                                    e.ground = !1,
+                                    e.lock = .18,
+                                    e.coy = 0,
+                                    e.buf = 0,
+                                    t.st = 1,
+                                    t.t = .42
+                                } else
+                                    e.ground = !0;
+                                (t.type === "crumb" || t.type === "rush") && t.st === 0 && (t.st = 1,
+                                t.t = t.type === "rush" ? .38 : this.config.crumbleWarn)
                             }
                         } else
                             e.p.y = t.p.y - t.h.y - 1.8,
