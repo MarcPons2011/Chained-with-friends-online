@@ -2577,6 +2577,28 @@
 .cvl-pl.wait .dot{background:none;border:2px solid #8fc8ff;border-top-color:transparent;box-shadow:none;animation:cvlSpin 1s linear infinite}
 .cvl-note{margin-top:12px;padding:9px 12px;border-radius:12px;font-size:12px;line-height:1.45;background:rgba(255,190,90,.1);border:1px solid rgba(255,190,90,.3);color:#ffd9a0}
 @media (max-width:720px){.cvl-modes,.cvl-slots{grid-template-columns:1fr}.cvl-panel{padding:20px 16px}.cvl-head h1{font-size:22px}}
+/* Menú principal: nivel visible, panel compacto y dos acciones claras. */
+#cv-lobby{justify-content:flex-start;padding:clamp(14px,4vw,72px);background:linear-gradient(90deg,rgba(7,7,8,.86) 0%,rgba(7,7,8,.65) 31%,rgba(7,7,8,.2) 65%,rgba(7,7,8,.04) 100%);backdrop-filter:none;-webkit-backdrop-filter:none}
+#cv-lobby .cvl-panel{width:min(820px,100%);max-height:calc(100dvh - 36px);padding:24px;border-radius:22px;background:linear-gradient(155deg,rgba(22,18,16,.88),rgba(9,8,8,.9));border:1px solid rgba(255,218,180,.18);box-shadow:0 24px 70px rgba(0,0,0,.46),inset 0 1px 0 rgba(255,255,255,.1)}
+#cv-lobby.cv-home{align-items:center}
+#cv-lobby.cv-home .cvl-panel{width:min(430px,100%);padding:22px 24px;border-radius:20px;background:linear-gradient(155deg,rgba(20,17,15,.76),rgba(9,8,8,.68));border-color:rgba(255,225,190,.16);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.cvl-head{gap:12px;margin-bottom:14px}.cvl-logo{width:46px;height:46px;border-radius:14px}
+.cvl-kicker{display:block;margin-bottom:4px;color:#ffba83;font:700 10px/1.2 "JetBrains Mono",monospace;letter-spacing:.16em}
+.cvl-head h1{font-size:clamp(23px,4vw,30px);letter-spacing:.08em}.cvl-head p{font-size:12px;line-height:1.45}
+.cvl-home-title{margin:18px 0 3px;color:#fff0de;font-size:14px;letter-spacing:.12em}.cvl-home-copy{margin:0 0 13px;color:#d4c1b3;font-size:12px;line-height:1.5}
+.cvl-home .cvl-modes{display:flex;flex-direction:column;gap:9px}.cvl-home .cvl-mode{min-height:66px;flex-direction:row;align-items:center;gap:12px;padding:11px 14px;border-radius:14px}
+.cvl-home .cvl-mode svg{width:34px;height:34px;flex:none}.cvl-home .cvl-mode .cvl-mode-copy{display:flex;flex:1;flex-direction:column;gap:2px;text-align:left}
+.cvl-home .cvl-mode b{font-size:15px;letter-spacing:.025em}.cvl-home .cvl-mode span.d{font-size:11px;line-height:1.35;color:#d5c4b8}
+.cvl-home .cvl-mode .cvl-mode-arrow{font-size:18px;opacity:.8}.cvl-home .cvl-mode .cvl-chip{display:none}
+.cvl-home .cvl-mode[data-mode="local"]{border-color:rgba(255,170,104,.58);background:linear-gradient(110deg,rgba(255,141,77,.28),rgba(255,255,255,.04));box-shadow:inset 3px 0 0 #ff9a5e}.cvl-home .cvl-mode[data-mode="local"] svg{color:#ffbd86}
+.cvl-home .cvl-mode[data-mode="online"]{border-color:rgba(169,202,255,.25);background:linear-gradient(110deg,rgba(104,147,212,.14),rgba(255,255,255,.025))}.cvl-home .cvl-mode[data-mode="online"] svg{color:#a9caff}
+.cvl-room{padding:16px;border-color:rgba(151,193,250,.28);background:linear-gradient(145deg,rgba(46,83,135,.22),rgba(10,15,24,.54))}
+.cvl-room-header{display:flex;align-items:center;gap:10px;margin-bottom:13px}.cvl-room-flag{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:rgba(143,200,255,.15);color:#bfddff;font:700 9px "JetBrains Mono",monospace;letter-spacing:.05em}
+.cvl-room-header>div{display:flex;flex-direction:column;gap:2px}.cvl-room-header>div b{font-size:13px;letter-spacing:.09em;color:#e8f2ff}.cvl-room-header>div small{font-size:9px;letter-spacing:.08em;color:#a9bbd2}
+.cvl-room-state{margin-left:auto;display:flex;align-items:center;gap:6px;font:700 9px "JetBrains Mono",monospace;letter-spacing:.06em;color:#a8e8c5;white-space:nowrap}.cvl-room-state i{width:7px;height:7px;border-radius:50%;background:#68d69b;box-shadow:0 0 10px rgba(104,214,155,.8)}
+.cvl-tabs{padding:3px;border-radius:11px;background:rgba(0,0,0,.23)}.cvl-tab{padding:9px}.cvl-tab.on{background:rgba(143,200,255,.2);box-shadow:inset 0 0 0 1px rgba(143,200,255,.2)}
+.cvl-code{min-height:66px}.cvl-code b{font-size:28px;text-shadow:0 0 18px rgba(143,200,255,.22)}.cvl-plist{grid-template-columns:1fr 1fr}.cvl-pl{min-height:46px;border:1px solid rgba(255,255,255,.08);background:rgba(0,0,0,.24)}.cvl-pl.wait{border-color:rgba(143,200,255,.22)}.cvl-note{background:rgba(255,190,90,.08)}.cvl-actions{margin-top:15px}
+@media(max-width:720px){#cv-lobby{padding:14px;background:linear-gradient(90deg,rgba(7,7,8,.88),rgba(7,7,8,.58))}#cv-lobby .cvl-panel{width:100%;padding:18px;max-height:calc(100dvh - 28px)}#cv-lobby.cv-home{align-items:center}#cv-lobby.cv-home .cvl-panel{width:min(420px,100%);padding:18px}.cvl-plist{grid-template-columns:1fr}}
 `;
                     document.head.appendChild(css)
                 }
@@ -2623,16 +2645,17 @@
                     st.socket.onerror = () => { st.msg = "No se pudo conectar con el servidor online. Comprueba el deploy de Render."; render() };
                 }
                   , render = () => {
-                    let h = '<div class="cvl-panel"><div class="cvl-head"><div class="cvl-logo">' + LOGO + '</div><div><h1>CADENA VERTICAL</h1><p>Dos escaladores unidos por una cadena. Suban juntos del abismo al cielo.</p></div></div>';
+                    let h = '<div class="cvl-panel"><div class="cvl-head"><div class="cvl-logo">' + LOGO + '</div><div><span class="cvl-kicker">AVENTURA COOPERATIVA</span><h1>CADENA VERTICAL</h1><p>Escala en equipo. No sueltes la cuerda.</p></div></div>';
                     if (!st.mode)
-                        h += '<h2 class="cvl-h2">\u00BFC\u00F3mo quieres jugar?</h2><div class="cvl-modes"><button type="button" class="cvl-mode" data-mode="local">' + ICON_LOCAL + '<b>Mismo dispositivo</b><span class="d">Dos jugadores en este equipo: teclado compartido o mandos. Sin conexi\u00F3n.</span><span class="cvl-chip">2 jugadores \u00B7 Disponible</span></button><button type="button" class="cvl-mode" data-mode="online">' + ICON_ONLINE + '<b>Online</b><span class="d">Crea una sala, comparte el c\u00F3digo y juega con alguien en otro dispositivo.</span><span class="cvl-chip pre">Disponible</span></button></div>';
+                        h += '<h2 class="cvl-h2 cvl-home-title">LLEGA A LA CIMA EN EQUIPO</h2><p class="cvl-home-copy">Dos jugadores, una sola cuerda. Elige cómo empezar.</p><div class="cvl-modes"><button type="button" class="cvl-mode" data-mode="local">' + ICON_LOCAL + '<span class="cvl-mode-copy"><b>Jugar en dispositivo</b><span class="d">Dos jugadores en la misma pantalla</span></span><span class="cvl-mode-arrow">↗</span></button><button type="button" class="cvl-mode" data-mode="online">' + ICON_ONLINE + '<span class="cvl-mode-copy"><b>Jugar online</b><span class="d">Crear una sala o unirse con un código</span></span><span class="cvl-mode-arrow">↗</span></button></div>';
                     else if (st.mode === "local")
                         h += '<button type="button" class="cvl-back" data-act="back">\u2190 Cambiar modo</button><h2 class="cvl-h2" style="margin-top:8px">Mismo dispositivo \u00B7 Elige personaje</h2><div class="cvl-slots">' + slot(0, "Jugador 1", keys[0]) + slot(1, "Jugador 2", keys[1]) + '</div><div class="cvl-actions"><div class="hint">Tambi\u00E9n puedes usar mandos: cada uno controla a un jugador. Pulsa <b>O</b> en la partida para abrir los ajustes.</div><button type="button" class="cvl-play" data-act="play">Jugar</button></div>';
                     else {
-                        h += '<button type="button" class="cvl-back" data-act="back">\u2190 Cambiar modo</button><h2 class="cvl-h2" style="margin-top:8px">Online \u00B7 Sala</h2><div class="cvl-slots">' + slot(st.role === "guest" ? 1 : 0, "T\u00FA", st.role === "guest" ? "Jugador 2 \u00B7 Azul" : "Anfitri\u00F3n") + '<div class="cvl-room"><div class="cvl-tabs"><button type="button" class="cvl-tab' + (st.tab === "create" ? " on" : "") + '" data-tab="create">Crear sala</button><button type="button" class="cvl-tab' + (st.tab === "join" ? " on" : "") + '" data-tab="join">Unirse</button></div>';
+                        h += '<button type="button" class="cvl-back" data-act="back">\u2190 Cambiar modo</button><h2 class="cvl-h2" style="margin-top:8px">Online \u00B7 Sala</h2><div class="cvl-slots">' + slot(st.role === "guest" ? 1 : 0, "T\u00FA", st.role === "guest" ? "Jugador 2 \u00B7 Azul" : "Anfitri\u00F3n") + '<div class="cvl-room"><div class="cvl-room-header"><span class="cvl-room-flag">SALA</span><div><b>EXPEDICIÓN EN EQUIPO</b><small>INVITA A TU COMPAÑERO Y SUBID JUNTOS</small></div><span class="cvl-room-state"><i></i>' + (st.players.length > 1 ? '2 JUGADORES' : st.connected ? 'ESPERANDO' : 'CONECTANDO') + '</span></div><div class="cvl-tabs"><button type="button" class="cvl-tab' + (st.tab === "create" ? " on" : "") + '" data-tab="create">Crear sala</button><button type="button" class="cvl-tab' + (st.tab === "join" ? " on" : "") + '" data-tab="join">Unirse</button></div>';
                         h += st.tab === "create" ? '<div class="cvl-code"><span>C\u00F3digo</span><b>' + st.code + '</b><button type="button" data-act="copy">Copiar</button></div><div class="cvl-plist"><div class="cvl-pl"><span class="dot"></span><span>T\u00FA (anfitri\u00F3n)</span></div>' + (st.players.length > 1 ? '<div class="cvl-pl"><span class="dot"></span><span>Jugador 2 conectado</span></div>' : '<div class="cvl-pl wait"><span class="dot"></span><span>Esperando al segundo jugador\u2026</span></div>') + '</div>' : '<div class="cvl-join"><input id="cv-join-in" maxlength="7" placeholder="CV-XXXX" spellcheck="false" autocomplete="off"><button type="button" data-act="join">Unirse</button></div>' + (st.msg ? '<div class="cvl-note">' + st.msg + "</div>" : "");
                         h += (st.msg && st.tab === "create" ? '<div class="cvl-note">' + st.msg + "</div>" : "") + '</div></div><div class="cvl-actions"><div class="hint">Comparte el código de sala con tu compañero. En la partida, mantén E para tirar de la cadena y atraerlo.</div><button type="button" class="cvl-play" data-act="play"' + (st.players.length < 2 ? ' disabled' : '') + '>Jugar online</button></div>';
                     }
+                    el.classList.toggle("cv-home", !st.mode);
                     el.innerHTML = h + "</div>";
                     const inp = document.getElementById("cv-join-in");
                     inp && (inp.oninput = () => {
@@ -3913,40 +3936,55 @@
                             const u = 0;
                             g += .7;
                             const startY = g;
-                            X(u + 1.5, 0, startY, 6, .55, 3, "rock", {cloneMat: !0});
+                            const start = X(u + 1.5, 0, startY, 6, .55, 3, "rock", {cloneMat: !0});
+                            start.m.material.color.setHex(0x38a95d),
+                            start.m.material.emissive.setHex(0x123b25),
+                            start.m.material.emissiveIntensity = .38;
                             for (let x = 0; x < 6; x++) {
                                 const forward = 4.7 + x * 3.45
                                   , height = startY + .35 + x * .34
                                   , safe = X(u + forward, 0, height, 4.2, .48, 3.25, "rock", {cloneMat: !0});
-                                safe.m.material.emissive.setHex(0x123b42),
-                                safe.m.material.emissiveIntensity = .28
+                                safe.m.material.color.setHex(0x38a95d),
+                                safe.m.material.emissive.setHex(0x123b25),
+                                safe.m.material.emissiveIntensity = .38
                             }
                             const shortcutX = [4.8, 5.1, 4.8, 2.3]
                               , shortcutY = [.65, 1.15, 1.65, 2.15];
                             for (let x = 0; x < shortcutX.length; x++) {
                                 const fast = X(u + 5 + x * 5.5, shortcutX[x], startY + shortcutY[x], 1.65, .5, 1.8, "rock", {cloneMat: !0});
+                                fast.m.material.color.setHex(0xf08a36),
                                 fast.m.material.emissive.setHex(0xff842b),
-                                fast.m.material.emissiveIntensity = .72
+                                fast.m.material.emissiveIntensity = 1.05
                             }
                             g = startY + 2.45;
-                            X(u + 25, 0, g, 6.2, .55, 3.6, "rock", {cloneMat: !0});
+                            const landing = X(u + 25, 0, g, 6.2, .55, 3.6, "rock", {cloneMat: !0});
+                            landing.m.material.color.setHex(0x38a95d),
+                            landing.m.material.emissive.setHex(0x123b25),
+                            landing.m.material.emissiveIntensity = .38;
                             return u + 27
                         },
                         trampoline() {
                             const u = 0;
                             g += .55;
                             const startY = g;
-                            X(u + 1.5, 0, startY, 6, .55, 3, "rock", {cloneMat: !0});
+                            const start = X(u + 1.5, 0, startY, 6, .55, 3, "rock", {cloneMat: !0});
+                            start.m.material.color.setHex(0x29c9c5),
+                            start.m.material.emissive.setHex(0x008b8f),
+                            start.m.material.emissiveIntensity = .6;
                             const pads = [[5.2, startY + .8], [10.8, startY + 4.2], [16.4, startY + 7.6]];
                             for (const [forward, height] of pads) {
                                 const pad = X(u + forward, 0, height, 3.7, .58, 2.7, "rock", {type: "tramp", cloneMat: !0});
+                                pad.m.material.color.setHex(0x29c9c5),
                                 pad.m.material.emissive.setHex(0x00bfc8),
                                 pad.m.material.emissiveIntensity = .95;
                                 const rim = re(s(new a.TorusGeometry(.72, .075, 8, 20)), M, u + forward, 0, height + .34);
                                 rim.rotation.x = Math.PI / 2
                             }
                             g = startY + 8.7;
-                            X(u + 22, 0, g, 6, .55, 3.8, "rock", {cloneMat: !0});
+                            const landing = X(u + 22, 0, g, 6, .55, 3.8, "rock", {cloneMat: !0});
+                            landing.m.material.color.setHex(0x29c9c5),
+                            landing.m.material.emissive.setHex(0x008b8f),
+                            landing.m.material.emissiveIntensity = .6;
                             return u + 24
                         },
                         roadRush() {
@@ -4001,6 +4039,60 @@
                             X(u + 27, 0, g, 7, .6, 4, "rock", {cloneMat: !0});
                             return u + 29
                         },
+                        farm() {
+                            const u = 0;
+                            g += .55;
+                            const farmY = g
+                              , farmPiece = (geometry, material, forward, side, height, turn=0) => {
+                                const mesh = new a.Mesh(s(geometry), material);
+                                mesh.position.set(ne(u + forward, side), height, Z(u + forward, side)),
+                                mesh.rotation.y = Math.PI / 2 - G + turn,
+                                mesh.castShadow = !0,
+                                i.add(mesh);
+                                return mesh
+                            }
+                              , grassMat = s(new a.MeshStandardMaterial({color: 0x68a94c, roughness: .82, emissive: 0x173d12, emissiveIntensity: .12}))
+                              , dirtMat = s(new a.MeshStandardMaterial({color: 0xa66c36, roughness: .92}))
+                              , barnMat = s(new a.MeshStandardMaterial({color: 0xb94235, roughness: .76}))
+                              , roofMat = s(new a.MeshStandardMaterial({color: 0x633c35, roughness: .88}))
+                              , doorMat = s(new a.MeshStandardMaterial({color: 0x4a3024, roughness: .94}))
+                              , strawMat = s(new a.MeshStandardMaterial({color: 0xd4a747, roughness: .96}))
+                              , metalMat = s(new a.MeshStandardMaterial({color: 0x8aabb5, metalness: .58, roughness: .42}))
+                              , cropMat = s(new a.MeshStandardMaterial({color: 0x477f36, roughness: .9}));
+                            const start = X(u + 1.5, 0, farmY, 7, .55, 3, "wood", {cloneMat: !0});
+                            start.m.material.color.setHex(0x66a544),
+                            start.m.material.emissive.setHex(0x1a3b10),
+                            start.m.material.emissiveIntensity = .2;
+                            const holes = [[6, 0], [12.1, 1], [18.3, -1.1], [24.6, .8]];
+                            for (let x = 0; x < holes.length; x++) {
+                                const [forward, side] = holes[x]
+                                  , pad = X(u + forward, side, farmY + .18 + x * .34, x < 2 ? 3.3 : 2.45, .48, x < 2 ? 2.25 : 1.9, "rock", {cloneMat: !0});
+                                pad.m.material.color.setHex(x % 2 ? 0x6f9d3d : 0x88b84e),
+                                pad.m.material.emissive.setHex(0x263e11),
+                                pad.m.material.emissiveIntensity = .16
+                            }
+                            g = farmY + 1.65;
+                            const landing = X(u + 30.2, 0, g, 6.4, .55, 4, "wood", {cloneMat: !0});
+                            landing.m.material.color.setHex(0x77a943),
+                            landing.m.material.emissive.setHex(0x1a3b10),
+                            landing.m.material.emissiveIntensity = .2;
+                            farmPiece(new a.BoxGeometry(4.1,2.7,4.8), barnMat, 14, -8, farmY + 1.35);
+                            farmPiece(new a.ConeGeometry(3.05,1.35,4), roofMat, 14, -8, farmY + 3.32, Math.PI / 4);
+                            farmPiece(new a.BoxGeometry(1.35,1.9,.08), doorMat, 16.42, -8, farmY + .95);
+                            farmPiece(new a.BoxGeometry(.72,.62,.09), metalMat, 13.2, -8, farmY + 1.78);
+                            farmPiece(new a.BoxGeometry(.72,.62,.09), metalMat, 14.8, -8, farmY + 1.78);
+                            farmPiece(new a.CylinderGeometry(1,1,4,16), metalMat, 21.5, 7.7, farmY + 2);
+                            farmPiece(new a.ConeGeometry(1.05,1.15,16), roofMat, 21.5, 7.7, farmY + 4.55);
+                            for (const [forward, side] of [[8,-5.2],[9.2,-5.2],[19,5.1],[20.2,5.1]])
+                                farmPiece(new a.BoxGeometry(1.3,.92,1.22), strawMat, forward, side, farmY + .48);
+                            for (const side of [-6.1,6.1])
+                                for (let x = 0; x < 7; x++) {
+                                    const forward = 5 + x * 3.1;
+                                    farmPiece(new a.BoxGeometry(.08,.78,.08), dirtMat, forward, side, farmY + .39);
+                                    farmPiece(new a.ConeGeometry(.18,.62,5), cropMat, forward + .25, side + (side < 0 ? -.25 : .25), farmY + .31)
+                                }
+                            return u + 32.2
+                        },
                         island() {
                             let u = ce() * .8
                               , x = D < .22;
@@ -4049,6 +4141,8 @@
                             u = "trampoline";
                         else if (R === 10 || R === 22)
                             u = "fork";
+                        else if (R === 13)
+                            u = "farm";
                         else if (R === 17)
                             u = "roadRush";
                         else {
